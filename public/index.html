@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fun Server</title>
+</head>
+<body>
+<h1>Fun Server Playground</h1>
+<button id="btn">Add Point</button>
+<ul id="list"></ul>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const btn = document.getElementById('btn');
+    const list = document.getElementById('list');
+
+    btn.addEventListener('click', () => socket.emit('addPoint'));
+
+    socket.on('players', data => {
+        list.innerHTML = '';
+        Object.values(data).forEach(p => {
+            const li = document.createElement('li');
+            li.textContent = `${p.name}: ${p.points} pts`;
+            list.appendChild(li);
+        });
+    });
+</script>
+</body>
+</html>
