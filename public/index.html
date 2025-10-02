@@ -2,28 +2,81 @@
 <html>
 <head>
     <title>Fun Server</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Fun Server Playground</h1>
-<button id="btn">Add Point</button>
-<ul id="list"></ul>
+<h1>🎄 Fun Server Playground 🎄</h1>
+
+<div>
+    <label for="nameInput">Choose your name:</label>
+    <input type="text" id="nameInput" placeholder="Type name..." />
+    <button id="changeNameBtn">Change Name</button>
+</div>
+
+<h2>Points</h2>
+<button id="addPointBtn">Add Point</button>
+<ul id="playersList"></ul>
+
+<h2>Chat</h2>
+<div id="chat-box"></div>
+<input type="text" id="chat-input" placeholder="Type a message...">
+<button id="chat-btn">Send</button>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-    const socket = io();
-    const btn = document.getElementById('btn');
-    const list = document.getElementById('list');
+const socket = io();
 
-    btn.addEventListener('click', () => socket.emit('addPoint'));
+// Elements
+const addPointBtn = document.getElementById('addPointBtn');
+const playersList = document.getElementById('playersList');
 
-    socket.on('players', data => {
-        list.innerHTML = '';
-        Object.values(data).forEach(p => {
-            const li = document.createElement('li');
-            li.textContent = `${p.name}: ${p.points} pts`;
-            list.appendChild(li);
-        });
+const nameInput = document.getElementById('nameInput');
+const changeNameBtn = document.getElementById('changeNameBtn');
+
+const chatBox = document.getElementById('chat-box');
+const chatInput = document.getElementById('chat-input');
+const chatBtn = document.getElementById('chat-btn');
+
+// Add point
+addPointBtn.addEventListener('click', ()=> socket.emit('addPoint'));
+
+// Change username
+changeNameBtn.addEventListener('click', ()=>{
+    const newName = nameInput.value.trim();
+    if(newName !== '') socket.emit('changeName', newName);
+    nameInput.value = '';
+});
+
+// Update players list
+socket.on('players', data => {
+    playersList.innerHTML = '';
+    Object.values(data).forEach(p=>{
+        const li = document.createElement('li');
+        li.textContent = `${p.name}: ${p.points} pts`;
+        playersList.appendChild(li);
     });
+});
+
+// Chat functions
+function sendMessage(){
+    const msg = chatInput.value.trim();
+    if(msg !== ''){
+        socket.emit('chatMessage', msg);
+        chatInput.value = '';
+    }
+}
+
+chatBtn.addEventListener('click', sendMessage);
+chatInput.addEventListener('keypress', e=>{
+    if(e.key==='Enter') sendMessage();
+});
+
+socket.on('chatMessage', msg=>{
+    const p = document.createElement('p');
+    p.textContent = msg;
+    chatBox.appendChild(p);
+    chatBox.scrollTop = chatBox.scrollHeight;
+});
 </script>
 </body>
 </html>
